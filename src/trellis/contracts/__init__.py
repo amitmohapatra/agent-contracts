@@ -69,6 +69,15 @@ from trellis.contracts.ports import (
     TelemetryRedactor,
     ToolClient,
 )
+from trellis.contracts.results import (
+    ColumnType,
+    OutlineColumn,
+    OutlineTable,
+    ResultOutline,
+    TablePage,
+    TablePageQuery,
+    WhereOp,
+)
 from trellis.contracts.runs import (
     Interrupt,
     InterruptDecision,
@@ -85,6 +94,7 @@ from trellis.contracts.runs import (
     RunStatus,
     Schedule,
     ScheduleSpec,
+    ToolResultData,
 )
 from trellis.contracts.tool import ToolCall, ToolOutcome, ToolSource, ToolSpec, ToolStatus
 
@@ -116,6 +126,7 @@ __all__ = [
     "ArtifactClient",
     "ArtifactRef",
     "Claim",
+    "ColumnType",
     "ConfigurationError",
     "Endpoint",
     "ErrorCategory",
@@ -148,8 +159,11 @@ __all__ = [
     "ModelUsage",
     "ObservationKind",
     "Option",
+    "OutlineColumn",
+    "OutlineTable",
     "PolicyDeniedError",
     "RecommendedAction",
+    "ResultOutline",
     "ResultValidationError",
     "RunEvent",
     "RunEventType",
@@ -160,6 +174,8 @@ __all__ = [
     "Schedule",
     "ScheduleSpec",
     "SkillDescriptor",
+    "TablePage",
+    "TablePageQuery",
     "TelemetryProvider",
     "TelemetryRedactor",
     "ToolCall",
@@ -167,9 +183,11 @@ __all__ = [
     "ToolError",
     "ToolNotFoundError",
     "ToolOutcome",
+    "ToolResultData",
     "ToolSource",
     "ToolSpec",
     "ToolStatus",
+    "WhereOp",
     "classify",
     "is_pause_signal",
     "new_id",

@@ -956,6 +956,34 @@ class RunEvent(BaseModel):
         return cls.of(context, RunEventType.CUSTOM, sequence, data={"name": name, **data})
 
 
+class ToolResultData(BaseModel):
+    """What a ``TOOL_CALL_RESULT`` event's ``data`` says of the result, read with :meth:`of`.
+    ``output`` is a preview: the whole result when it is small, else valid JSON cut cleanly
+    with ``truncated`` set, or the text of a result that is not JSON; ``artifacts`` reference
+    the stored result. The event's other keys (``tool``, ``status``, ``error``, ...) are kept
+    as extras."""
+
+    model_config = ConfigDict(frozen=True, extra="allow")
+
+    output: Any = Field(
+        default=None, description="The result, or a preview of it when truncated; any JSON value."
+    )
+    truncated: bool = Field(
+        default=False, description="True when output is a preview cut from a larger result."
+    )
+    artifacts: list[ArtifactRef] = Field(
+        default_factory=list,
+        description="The stored result by reference (type 'json', its outline in metadata).",
+    )
+
+    @classmethod
+    def of(cls, event: RunEvent) -> Self:
+        """The result data of a ``TOOL_CALL_RESULT`` event; any other event is a ValueError."""
+        if event.type != RunEventType.TOOL_CALL_RESULT:
+            raise ValueError(f"{event.type.value} is not TOOL_CALL_RESULT")
+        return cls.model_validate(event.data)
+
+
 # --------------------------------------------------------------------------- schedules
 
 
