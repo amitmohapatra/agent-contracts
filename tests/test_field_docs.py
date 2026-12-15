@@ -59,7 +59,10 @@ def test_every_field_has_a_one_line_description(model: type[BaseModel]) -> None:
 def test_the_json_schema_carries_every_description(model: type[BaseModel]) -> None:
     """What an OpenAPI generator reads: the wire names (camelCase on an A2A card) included."""
     for by_alias in (True, False):
-        properties = model.model_json_schema(by_alias=by_alias)["properties"]
+        schema = model.model_json_schema(by_alias=by_alias)
+        if "$ref" in schema:  # a recursive model (a View's children) is its own definition
+            schema = schema["$defs"][schema["$ref"].rsplit("/", 1)[-1]]
+        properties = schema["properties"]
         bare = sorted(name for name, schema in properties.items() if not schema.get("description"))
         assert not bare, f"{model.__name__} schema properties without a description: {bare}"
 
