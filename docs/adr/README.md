@@ -19,6 +19,7 @@ part is noted in the last column, and the earlier record lists the later one as 
 | [0008](0008-acp-error-source.md) | `acp`, the harness's adapter for ACP agents (Kimi Code), is an error source | 0.6.2 | accepted | 0003 | — | — |
 | [0009](0009-endpoint-and-model-profile.md) | An `Endpoint` and a `ModelProfile` say where a model is and what it accepts | 0.6.3 | accepted | — | — | — |
 | [0010](0010-exported-names-without-a-consumer.md) | Exported names no sibling imports leave in 0.8.0 (nothing is removed until it is accepted) | 0.8.0 | proposed | — | — | — |
+| [0011](0011-large-tool-results-and-views.md) | A large tool result travels by reference; its outline, table pages and views are typed records | next | proposed | — | — | — |
 
 What each version changed, in one place: [CHANGELOG.md](../../CHANGELOG.md).
 

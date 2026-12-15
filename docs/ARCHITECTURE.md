@@ -4,7 +4,7 @@
 `typing.Protocol` ports. It has no runtime, transport or I/O, and its only dependency is
 `pydantic` (`tests/test_contracts.py` fails the build if a module imports anything else).
 This page shows how the pieces fit, who uses which, and the one state machine the package
-owns. The decisions behind it are the [ADRs](adr/README.md), 0001 to 0009.
+owns. The decisions behind it are the [ADRs](adr/README.md), 0001 to 0011.
 
 Contents: [in the platform](#in-the-platform) ·
 [inside the package](#inside-the-package) · [the ports](#the-ports) ·
@@ -64,7 +64,9 @@ public name.
 ```mermaid
 flowchart BT
   ids["ids<br/>new_id, stable_id, safe_id, now"]
+  results["results<br/>ResultOutline, TablePage, TablePageQuery"]
   artifacts["artifacts<br/>ArtifactRef, EvidenceRef, Claim, ..."]
+  views["views<br/>View, Binding, ComponentSpec, ..."]
   errors["errors<br/>AgentError, AgentPaused, HarnessError family"]
   descriptors["descriptors<br/>AgentDescriptor, SkillDescriptor"]
   context["context<br/>AgentExecutionContext"]
@@ -79,6 +81,8 @@ flowchart BT
   ports["ports<br/>12 Protocols"]
 
   context --> ids
+  artifacts --> results
+  views --> artifacts & results
   tool --> artifacts
   model --> artifacts
   a2a --> descriptors
@@ -86,7 +90,7 @@ flowchart BT
   feedback --> artifacts & context & ids
   events --> artifacts & messages
   evaluation --> artifacts & events & feedback
-  runs --> artifacts & context & errors & feedback & ids & messages & tool
+  runs --> artifacts & context & errors & feedback & ids & messages & tool & views
   ports --> a2a & artifacts & context & errors & evaluation & events & messages & model & runs & tool
 ```
 
@@ -498,6 +502,55 @@ an `APPROVE` may be remembered beyond its call (`remember="run"`: the conversati
 `to_feedback` returns a record for `APPROVE`, `REJECT` and `EDIT` of a tool call, and `None`
 for `ANSWER`, `CANCEL` or an interrupt without a tool call. It raises `ValueError` when the
 resolution, interrupt and context do not name the same run and tenant.
+
+### Stored results and views
+
+```mermaid
+classDiagram
+  direction LR
+  class ResultOutline {
+    <<frozen, closed>>
+    +ref, bytes, tables, truncated
+  }
+  class TablePageQuery {
+    <<frozen, closed>>
+    +columns, where, sort, limit
+    +search, group, sum, cursor
+  }
+  class TablePage {
+    <<frozen, closed>>
+    +columns, rows, total, next
+  }
+  class View {
+    <<frozen, closed>>
+    +view_id, tool_call_id, component
+    +props, children, bind, data, artifacts, when
+  }
+  class Binding {
+    <<frozen, closed>>
+    +ref, table, columns, where, sort, limit
+  }
+  class ComponentSpec {
+    <<frozen, ignores unknown>>
+    +name, description, props_schema, accepts
+  }
+  class ToolResultData {
+    <<frozen, open>>
+    +output, truncated, artifacts
+    +of(event)$ ToolResultData
+  }
+  ArtifactRef ..> ResultOutline : outline (metadata)
+  ToolResultData --> ArtifactRef : artifacts
+  View --> Binding : bind
+  View --> TablePage : data
+  View --> ArtifactRef : artifacts
+  RunEvent ..> View : render()
+  ComponentSpec ..> View : checks component, props
+```
+
+A large result is stored once; the model reads its outline, a screen pages its tables. A
+`View`'s `data` names only bound props; a table name is unique in an outline; an outline
+shows at most 3 sample rows. No SQL travels: the harness builds it from a query's fields.
 
 ### Agent identity and the A2A card
 
