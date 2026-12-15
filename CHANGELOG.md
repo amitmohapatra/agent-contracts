@@ -12,6 +12,20 @@ refuses, an error where its field says there is none). The version in `pyproject
 0.7.1 until agent-harness, agent-runs and agent-memory-service, which
 all require `<0.8`, admit 0.8.
 
+* **A large tool result travels by reference, and a view of it is typed**
+  ([ADR 0011](docs/adr/0011-large-tool-results-and-views.md)). Additive: nothing valid before
+  is refused, and no existing field changes type.
+  * New in `results`: `ResultOutline`, `OutlineTable`, `OutlineColumn`, `ColumnType`,
+    `TablePage`, `TablePageQuery`, `WhereOp`. New in `views`: `View`, `Binding`,
+    `ComponentSpec`, `ToolCallsSource`, `RefSource`, `ViewAction`.
+  * `ArtifactRef.outline` reads a stored result's `metadata["outline"]` as a
+    `ResultOutline`; a stored result's `type` is `json` or `table_set` (still a free string).
+    `ToolOutcome.artifacts` carries it; only its description changed.
+  * `ToolResultData.of(event)` reads a `TOOL_CALL_RESULT`'s `output` preview, `truncated` and
+    `artifacts`, keeping its other keys. `RunEvent.render(ctx, view, sequence)` sends a view
+    as the `CUSTOM` event `render` (no new `RunEventType`).
+  * A `View` keeps the UI service's own keys on every node; its `Binding`s refuse unknown keys.
+
 * **A tenant's schedule runs spent for the day are a rate limit.** agent-runs'
   `FiresPerDayError` (its `FIRES_PER_DAY`, a kind of its `ConflictError`) classifies as
   `ErrorCategory.RATE_LIMIT`: a quota that clears the next day, not a request to fix. Its

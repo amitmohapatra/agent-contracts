@@ -101,7 +101,9 @@ class ToolOutcome(BaseModel):
         default=None, description="Short text summary of the output, for logs and memory."
     )
     artifacts: list[ArtifactRef] = Field(
-        default_factory=list, description="Large outputs passed by reference."
+        default_factory=list,
+        description="Large outputs passed by reference: a result over the inline limit, stored "
+        "once (type 'json', its outline in metadata['outline']).",
     )
     cached: bool = Field(
         default=False, description="Whether the output was replayed rather than run again."

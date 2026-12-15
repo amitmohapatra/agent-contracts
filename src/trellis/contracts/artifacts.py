@@ -7,6 +7,8 @@ from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from trellis.contracts.results import ResultOutline
+
 
 class ArtifactRef(BaseModel):
     """A pointer to content stored outside the result/state."""
@@ -19,8 +21,9 @@ class ArtifactRef(BaseModel):
     )
     type: str = Field(
         default="blob",
-        description="What kind of content it is; 'blob' (opaque bytes, described by "
-        "mime_type) unless the producer says otherwise.",
+        description="What kind of content it is: 'blob' (opaque bytes, described by "
+        "mime_type) unless the producer says otherwise; a stored tool result is 'json' or "
+        "'table_set', with its outline in metadata['outline'].",
     )
     uri: str | None = Field(
         default=None,
@@ -44,6 +47,15 @@ class ArtifactRef(BaseModel):
         default_factory=dict,
         description="Free-form JSON object about the content (e.g. the run it belongs to).",
     )
+
+    @property
+    def outline(self) -> ResultOutline | None:
+        """The outline of a stored tool result (``metadata["outline"]``), validated as it
+        is read; ``None`` when there is none. A malformed one raises ``ValidationError`` here,
+        never when the reference itself is built, so every reference valid before stays
+        valid."""
+        outline = self.metadata.get("outline")
+        return None if outline is None else ResultOutline.model_validate(outline)
 
 
 class EvidenceRef(BaseModel):

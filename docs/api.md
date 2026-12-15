@@ -85,6 +85,29 @@ Every name below is in `trellis.contracts.__all__` and importable from `trellis.
 
 `trellis.contracts.errors` also has `RETRYABLE_CATEGORIES`.
 
+### `results`
+
+| Name | What it is |
+| --- | --- |
+| `ResultOutline` | What the model reads of a stored tool result, whatever its size: its `ref`, `bytes`, `tables` and whether some were left out (`truncated`). Carried in the result's `ArtifactRef.metadata["outline"]` |
+| `OutlineTable` | One table the result was flattened into: `name` (unique), `path`, `rows`, `columns`, at most 3 `sample` rows, `parent` and `key` |
+| `OutlineColumn` | A column: `name`, `type` (a `ColumnType`), optional `title` and `unit` |
+| `ColumnType` | `integer`, `decimal`, `number`, `text`, `boolean`, `json` |
+| `TablePage` | A page of a table: `columns`, `rows`, `total` and the `next` cursor |
+| `TablePageQuery` | How to ask for a page: `columns`, `where` (`[column, op, value]`), `search`, `sort` (`-` for descending), `group`, `sum`, `limit`, `cursor`. No SQL |
+| `WhereOp` | `eq`, `ne`, `gt`, `ge`, `lt`, `le`, `contains` |
+
+### `views`
+
+| Name | What it is |
+| --- | --- |
+| `View` | A tree of the UI service's components (`component`, an opaque name), its `props`, `children`, props bound to tables (`bind`) with their first pages (`data`), its `view_id`, `tool_call_id`, `artifacts` and an SQL condition `when`. Sent as the `CUSTOM` event `render`. Its format around the bindings is the UI service's: keys it adds, on any node, are kept unchanged; `bind` stays strict |
+| `Binding` | A prop bound to a table of a stored result: `ref`, `table`, and `columns`, `where`, `sort`, `limit` |
+| `ComponentSpec` | One entry of the UI service's catalog: `name`, `description`, `props_schema`, `accepts`. Fields it does not know are ignored |
+| `ToolCallsSource` | A source: a tool's stored results, narrowed by `args` or every call (`all`) |
+| `RefSource` | A source: one stored result by `ref` |
+| `ViewAction` | What a component event does: a governed call of `tool` with an `args` template, its result updating `target` |
+
 ### `runs`
 
 | Name | What it is |
@@ -92,7 +115,8 @@ Every name below is in `trellis.contracts.__all__` and importable from `trellis.
 | `RunStatus` | Where a run is: `QUEUED`, `RUNNING`, `PAUSED` or a final status spelled like `AgentStatus`. `can_become` is the state machine and `final` says whether it has ended |
 | `RunStart` | What starting a run records. It is agent-runs' create body, and `from_request` builds it from an `AgentRequest`. Optional: `deadline`, `timeout_seconds` (working time), `agent_version`, and how a queued run waits its turn: `priority` (higher first) and `concurrency_key` (runs sharing it run a few at a time) |
 | `RunRecord` | A run as a store keeps it: the start plus status, output, error, the interrupt it waits on, the last resolution, an opaque `checkpoint` and the attempt. `read(data)` reads one back from a store or a service, dropping fields this version does not know at every depth. `moved(to, **changes)` is the record after a status change: it refuses a move `can_become` refuses, and clears `awaiting` (unless the run pauses) and `checkpoint` (when it ends, unless `keep_checkpoint`) |
-| `RunEvent` | One event of a run's stream, in the AG-UI vocabulary, ordered by `sequence` within an `attempt` |
+| `RunEvent` | One event of a run's stream, in the AG-UI vocabulary, ordered by `sequence` within an `attempt`. `render(ctx, view, sequence)` sends a `View` as the `CUSTOM` event `render` |
+| `ToolResultData` | A `TOOL_CALL_RESULT`'s `data` read with `of(event)`: the `output` (or its preview), `truncated` and the stored result's `artifacts`; other keys kept |
 | `RunEventType` | The event vocabulary: AG-UI's names plus `CONTEXT_LOADED` and `INTERRUPT` |
 | `RunOutcome` | How a run finished, as `RUN_FINISHED` reports it. `from_status` maps a settled status to it |
 | `Interrupt` | The record of a paused run: the question, the expected answer shape (`expects`) and its widget hints (`ui_schema`), the UI hint (`ui`), options (plain strings or `Option`s) and whether several may be picked (`multiple`), the asker's own screen (`component`, `props`), payload, the tool call under approval, the assignee, the deadline and the escalation |
