@@ -29,9 +29,11 @@ without a wire change.
   `[column, op, value]` with the closed `WhereOp`; `sort` names a column, `-` for
   descending; no SQL); `Binding` (a ref, a table and the same slice); `View`;
   `ComponentSpec` (a UI catalog entry); `ToolCallsSource` and `RefSource`; `ViewAction`.
-- **Written closed, read open.** What the harness writes refuses unknown fields
-  (`ResultOutline`, `TablePage`, `TablePageQuery`, `Binding`, `View`, the sources, the
-  action). A catalog entry comes from the UI service and ignores fields it does not know.
+- **Written closed, read open; the view is the UI service's.** What the harness produces
+  or reads refuses unknown fields (`ResultOutline`, `TablePage`, `TablePageQuery`,
+  `Binding`, the sources, the action). A `View`'s format around its bindings belongs to the
+  UI service and is opaque to the harness, so every node keeps unknown keys and sends them
+  back unchanged; only its `bind` is checked strictly. A catalog entry comes from the UI service and ignores fields it does not know.
   `ToolResultData` keeps the event's other keys.
 - **Component names are opaque strings.** No vocabulary of component kinds: the catalog is
   the company's, and the harness checks a view against it.

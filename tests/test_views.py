@@ -96,7 +96,6 @@ def test_a_view_may_carry_its_results_and_a_condition() -> None:
         {"bind": {"kpis": {"ref": "r", "table": "t", "where": [["a", "like", "b"]]}}},
         {"data": {"other": {"columns": [], "rows": [], "total": 0}}},
         {"children": [{"component": "x"}]},
-        {"prop": {}},
     ],
     ids=[
         "blank-component",
@@ -105,7 +104,6 @@ def test_a_view_may_carry_its_results_and_a_condition() -> None:
         "bad-op",
         "data-unbound",
         "child-no-id",
-        "typo",
     ],
 )
 def test_a_malformed_view_is_refused(change: dict[str, Any]) -> None:
@@ -167,3 +165,21 @@ def test_an_action_is_a_tool_its_argument_template_and_a_target() -> None:
 def test_the_new_names_are_exported() -> None:
     for name in ("View", "Binding", "ComponentSpec", "ToolCallsSource", "RefSource", "ViewAction"):
         assert name in contracts.__all__ and hasattr(contracts, name), name
+
+
+def test_a_view_keeps_the_ui_services_own_keys_at_every_node() -> None:
+    """The view's format around its bindings is the UI service's: keys it adds round-trip."""
+    payload = {
+        **VIEW,
+        "layout": {"grid": 2},
+        "children": [{**VIEW["children"][0], "slot": "main", "x-acme": [1, 2]}],
+    }
+    view = View.model_validate(payload)
+    assert view.model_dump(mode="json", exclude_unset=True) == payload
+    assert View.model_validate_json(view.model_dump_json()) == view
+
+
+def test_a_binding_with_an_unknown_key_is_still_refused() -> None:
+    child = {**VIEW["children"][0], "bind": {"rows": {"ref": "r", "table": "t", "filter": 1}}}
+    with pytest.raises(ValidationError):
+        View.model_validate({**VIEW, "children": [child]})

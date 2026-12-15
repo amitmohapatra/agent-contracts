@@ -44,9 +44,10 @@ class Binding(_Slice):
 class View(BaseModel):
     """A tree of the UI service's components, what the ``render`` event carries and a chat
     keeps as a message part. Text in a string prop may hold values the harness fills from
-    SQL (``{{ sql: ... }}``, ``{{row.x}}``)."""
+    SQL (``{{ sql: ... }}``, ``{{row.x}}``). The format around the bindings is the UI
+    service's: keys it adds, on any node, are kept and sent back unchanged."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="allow")
 
     view_id: str = Field(min_length=1, description="Id of the view, what an update names.")
     tool_call_id: str | None = Field(

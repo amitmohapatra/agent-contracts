@@ -24,6 +24,7 @@ all require `<0.8`, admit 0.8.
   * `ToolResultData.of(event)` reads a `TOOL_CALL_RESULT`'s `output` preview, `truncated` and
     `artifacts`, keeping its other keys. `RunEvent.render(ctx, view, sequence)` sends a view
     as the `CUSTOM` event `render` (no new `RunEventType`).
+  * A `View` keeps the UI service's own keys on every node; its `Binding`s refuse unknown keys.
 
 * **A tenant's schedule runs spent for the day are a rate limit.** agent-runs'
   `FiresPerDayError` (its `FIRES_PER_DAY`, a kind of its `ConflictError`) classifies as

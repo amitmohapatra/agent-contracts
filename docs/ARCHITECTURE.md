@@ -522,7 +522,7 @@ classDiagram
     +columns, rows, total, next
   }
   class View {
-    <<frozen, closed>>
+    <<frozen, open>>
     +view_id, tool_call_id, component
     +props, children, bind, data, artifacts, when
   }
@@ -549,7 +549,8 @@ classDiagram
 ```
 
 A large result is stored once; the model reads its outline, a screen pages its tables. A
-`View`'s `data` names only bound props; a table name is unique in an outline; an outline
+`View`'s format around its bindings is the UI service's: every node keeps keys it adds, and
+only `bind` is strict. Its `data` names only bound props; a table name is unique in an outline; an outline
 shows at most 3 sample rows. No SQL travels: the harness builds it from a query's fields.
 
 ### Agent identity and the A2A card

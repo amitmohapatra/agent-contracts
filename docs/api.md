@@ -101,7 +101,7 @@ Every name below is in `trellis.contracts.__all__` and importable from `trellis.
 
 | Name | What it is |
 | --- | --- |
-| `View` | A tree of the UI service's components (`component`, an opaque name), its `props`, `children`, props bound to tables (`bind`) with their first pages (`data`), its `view_id`, `tool_call_id`, `artifacts` and an SQL condition `when`. Sent as the `CUSTOM` event `render` |
+| `View` | A tree of the UI service's components (`component`, an opaque name), its `props`, `children`, props bound to tables (`bind`) with their first pages (`data`), its `view_id`, `tool_call_id`, `artifacts` and an SQL condition `when`. Sent as the `CUSTOM` event `render`. Its format around the bindings is the UI service's: keys it adds, on any node, are kept unchanged; `bind` stays strict |
 | `Binding` | A prop bound to a table of a stored result: `ref`, `table`, and `columns`, `where`, `sort`, `limit` |
 | `ComponentSpec` | One entry of the UI service's catalog: `name`, `description`, `props_schema`, `accepts`. Fields it does not know are ignored |
 | `ToolCallsSource` | A source: a tool's stored results, narrowed by `args` or every call (`all`) |
