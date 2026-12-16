@@ -36,7 +36,6 @@ from trellis.contracts.feedback import Feedback, FeedbackSource, FeedbackTargetK
 from trellis.contracts.ids import new_id, now, stable_id
 from trellis.contracts.messages import AgentRequest, AgentStatus
 from trellis.contracts.tool import ToolCall
-from trellis.contracts.views import RENDER_EVENT, View
 
 #: the validation context of a record read back from a store (``RunRecord.read``)
 _READING = {"read": True}
@@ -955,11 +954,6 @@ class RunEvent(BaseModel):
     @classmethod
     def custom(cls, context: AgentExecutionContext, name: str, sequence: int, **data: Any) -> Self:
         return cls.of(context, RunEventType.CUSTOM, sequence, data={"name": name, **data})
-
-    @classmethod
-    def render(cls, context: AgentExecutionContext, view: View, sequence: int) -> Self:
-        """A view shown to the user: the ``CUSTOM`` event ``render`` carrying it as JSON."""
-        return cls.custom(context, RENDER_EVENT, sequence, view=view.model_dump(mode="json"))
 
 
 class ToolResultData(BaseModel):

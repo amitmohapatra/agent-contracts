@@ -97,14 +97,6 @@ from trellis.contracts.runs import (
     ToolResultData,
 )
 from trellis.contracts.tool import ToolCall, ToolOutcome, ToolSource, ToolSpec, ToolStatus
-from trellis.contracts.views import (
-    Binding,
-    ComponentSpec,
-    RefSource,
-    ToolCallsSource,
-    View,
-    ViewAction,
-)
 
 __version__ = _version("trellis-contracts")
 
@@ -133,10 +125,8 @@ __all__ = [
     "AgentWarning",
     "ArtifactClient",
     "ArtifactRef",
-    "Binding",
     "Claim",
     "ColumnType",
-    "ComponentSpec",
     "ConfigurationError",
     "Endpoint",
     "ErrorCategory",
@@ -173,7 +163,6 @@ __all__ = [
     "OutlineTable",
     "PolicyDeniedError",
     "RecommendedAction",
-    "RefSource",
     "ResultOutline",
     "ResultValidationError",
     "RunEvent",
@@ -190,7 +179,6 @@ __all__ = [
     "TelemetryProvider",
     "TelemetryRedactor",
     "ToolCall",
-    "ToolCallsSource",
     "ToolClient",
     "ToolError",
     "ToolNotFoundError",
@@ -199,8 +187,6 @@ __all__ = [
     "ToolSource",
     "ToolSpec",
     "ToolStatus",
-    "View",
-    "ViewAction",
     "WhereOp",
     "classify",
     "is_pause_signal",
